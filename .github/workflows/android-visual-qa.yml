@@ -122,14 +122,15 @@ jobs:
           profile: ${{ inputs.profile }}
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
+          # NOTE: android-emulator-runner executes this script line by line
+          # (one `sh -c` per line), so no multi-line compound commands: an
+          # `if` split across lines dies with "end of file unexpected
+          # (expecting fi)" before the walkthrough ever runs. Keep every
+          # line a single complete command.
           script: |
             set -euo pipefail
             mkdir -p visual-qa ui-dumps
-            if [ -n "$WALKTHROUGH_SCRIPT" ]; then
-              bash "$WALKTHROUGH_SCRIPT"
-            else
-              bash .android-visual-qa/scripts/default-walkthrough.sh
-            fi
+            if [ -n "$WALKTHROUGH_SCRIPT" ]; then bash "$WALKTHROUGH_SCRIPT"; else bash .android-visual-qa/scripts/default-walkthrough.sh; fi
 
       - name: Upload visual QA artifacts
         if: always()
